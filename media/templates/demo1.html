@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Animated Single Post Scroll with Images and Animation</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f6f8fa;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .container {
+      max-width: 600px;
+      width: 100%;
+      height: 100vh;
+      box-sizing: border-box;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    h1 {
+      text-align: center;
+      margin: 0 0 10px;
+      color: #222;
+    }
+    .feed {
+      flex: 1;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 1px 10px rgba(0,0,0,0.1);
+    }
+    .news-card {
+      scroll-snap-align: start;
+      height: 80vh;
+      box-sizing: border-box;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      border-bottom: 1px solid #eee;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .news-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .news-card img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      object-fit: cover;
+      height: 200px;
+    }
+    .news-card a.title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #0366d6;
+      margin-bottom: 10px;
+      text-decoration: underline;
+    }
+    .summary {
+      font-size: 1rem;
+      color: #444;
+      flex-grow: 1;
+    }
+    .source {
+      font-size: 0.85rem;
+      color: #828282;
+      font-style: italic;
+      margin-top: 15px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Discover News Feed</h1>
+    <div class="feed" id="newsFeed">
+      <!-- News cards appended here -->
+    </div>
+  </div>
+
+  <script>
+    const newsItems = [
+      {
+        title: "AI Advances in 2025",
+        summary: "New models improve efficiency and accuracy in AI applications.",
+        source: "Tech Daily",
+        url: "https://techdaily.com/ai-advances-2025",
+        image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Global Climate Update",
+        summary: "Scientists report significant progress in renewable energy adoption.",
+        source: "Green News",
+        url: "https://greennews.com/climate-update",
+        image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "AI Advances in 2025",
+        summary: "New models improve efficiency and accuracy in AI applications.",
+        source: "Tech Daily",
+        url: "https://techdaily.com/ai-advances-2025",
+        image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+      },{
+        title: "AI Advances in 2025",
+        summary: "New models improve efficiency and accuracy in AI applications.",
+        source: "Tech Daily",
+        url: "https://techdaily.com/ai-advances-2025",
+        image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+      },{
+        title: "AI Advances in 2025",
+        summary: "New models improve efficiency and accuracy in AI applications.",
+        source: "Tech Daily",
+        url: "https://techdaily.com/ai-advances-2025",
+        image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+      },{
+        title: "AI Advances in 2025",
+        summary: "New models improve efficiency and accuracy in AI applications.",
+        source: "Tech Daily",
+        url: "https://techdaily.com/ai-advances-2025",
+        image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+      },{
+        title: "AI Advances in 2025",
+        summary: "New models improve efficiency and accuracy in AI applications.",
+        source: "Tech Daily",
+        url: "https://techdaily.com/ai-advances-2025",
+        image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+      },{
+        title: "AI Advances in 2025",
+        summary: "New models improve efficiency and accuracy in AI applications.",
+        source: "Tech Daily",
+        url: "https://techdaily.com/ai-advances-2025",
+        image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+      },{
+        title: "AI Advances in 2025",
+        summary: "New models improve efficiency and accuracy in AI applications.",
+        source: "Tech Daily",
+        url: "https://techdaily.com/ai-advances-2025",
+        image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Space Exploration Milestone",
+        summary: "New missions set to explore deeper parts of the solar system.",
+        source: "SpaceWatch",
+        url: "https://spacewatch.com/solar-system-missions",
+        image: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Breakthrough in Quantum Computing",
+        summary: "Scientists achieve new quantum supremacy milestones with advanced tech.",
+        source: "Quantum Weekly",
+        url: "https://quantumweekly.com/breakthrough-quantum",
+        image: "https://images.unsplash.com/photo-1518773553398-650c184e0bb3?auto=format&fit=crop&w=800&q=80"
+      },{
+        title: "AI Advances in 2025",
+        summary: "New models improve efficiency and accuracy in AI applications.",
+        source: "Tech Daily",
+        url: "https://techdaily.com/ai-advances-2025",
+        image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Space Exploration Milestone",
+        summary: "New missions set to explore deeper parts of the solar system.",
+        source: "SpaceWatch",
+        url: "https://spacewatch.com/solar-system-missions",
+        image: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Breakthrough in Quantum Computing",
+        summary: "Scientists achieve new quantum supremacy milestones with advanced tech.",
+        source: "Quantum Weekly",
+        url: "https://quantumweekly.com/breakthrough-quantum",
+        image: "https://images.unsplash.com/photo-1518773553398-650c184e0bb3?auto=format&fit=crop&w=800&q=80"
+      },{
+        title: "AI Advances in 2025",
+        summary: "New models improve efficiency and accuracy in AI applications.",
+        source: "Tech Daily",
+        url: "https://techdaily.com/ai-advances-2025",
+        image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Space Exploration Milestone",
+        summary: "New missions set to explore deeper parts of the solar system.",
+        source: "SpaceWatch",
+        url: "https://spacewatch.com/solar-system-missions",
+        image: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Breakthrough in Quantum Computing",
+        summary: "Scientists achieve new quantum supremacy milestones with advanced tech.",
+        source: "Quantum Weekly",
+        url: "https://quantumweekly.com/breakthrough-quantum",
+        image: "https://images.unsplash.com/photo-1518773553398-650c184e0bb3?auto=format&fit=crop&w=800&q=80"
+      },{
+        title: "AI Advances in 2025",
+        summary: "New models improve efficiency and accuracy in AI applications.",
+        source: "Tech Daily",
+        url: "https://techdaily.com/ai-advances-2025",
+        image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Space Exploration Milestone",
+        summary: "New missions set to explore deeper parts of the solar system.",
+        source: "SpaceWatch",
+        url: "https://spacewatch.com/solar-system-missions",
+        image: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Breakthrough in Quantum Computing",
+        summary: "Scientists achieve new quantum supremacy milestones with advanced tech.",
+        source: "Quantum Weekly",
+        url: "https://quantumweekly.com/breakthrough-quantum",
+        image: "https://images.unsplash.com/photo-1518773553398-650c184e0bb3?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "AI Advances in 2025",
+        summary: "New models improve efficiency and accuracy in AI applications.",
+        source: "Tech Daily",
+        url: "https://techdaily.com/ai-advances-2025",
+        image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Space Exploration Milestone",
+        summary: "New missions set to explore deeper parts of the solar system.",
+        source: "SpaceWatch",
+        url: "https://spacewatch.com/solar-system-missions",
+        image: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Breakthrough in Quantum Computing",
+        summary: "Scientists achieve new quantum supremacy milestones with advanced tech.",
+        source: "Quantum Weekly",
+        url: "https://quantumweekly.com/breakthrough-quantum",
+        image: "https://images.unsplash.com/photo-1518773553398-650c184e0bb3?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Innovations in Renewable Energy",
+        summary: "Solar and wind tech become more affordable and widespread globally.",
+        source: "Energy Today",
+        url: "https://energytoday.com/renewable-innovations",
+        image: "https://images.unsplash.com/photo-1509395176047-4a66953fd231?auto=format&fit=crop&w=800&q=80"
+      }
+    ];
+
+    const feed = document.getElementById("newsFeed");
+
+    // Create news cards and append
+    newsItems.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "news-card";
+      card.innerHTML = `
+        <img src="${item.image}" alt="${item.title}" />
+        <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="title">${item.title}</a>
+        <p class="summary">${item.summary}</p>
+        <p class="source">${item.source}</p>
+      `;
+      feed.appendChild(card);
+    });
+
+    // Intersection Observer to animate cards on entry
+    const cards = document.querySelectorAll('.news-card');
+    const observerOptions = {
+      root: feed,
+      rootMargin: '0px',
+      threshold: 0.6 // 60% visible to trigger animation
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        } else {
+          entry.target.classList.remove('visible');
+        }
+      });
+    }, observerOptions);
+
+    cards.forEach(card => {
+      observer.observe(card);
+    });
+  </script>
+</body>
+</html>

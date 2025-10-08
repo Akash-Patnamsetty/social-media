@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    hi  this is myprofile {{request.user}} <br>
+    you have total post are:{{totalposts}} <br>
+   
+    <button> <a href="/add_post/{{request.user.id}}">create post</a></button> <br>
+         <button><a href="">edit profile</a></button>
+    {% for i in pos %}
+    <img src="{{ i.pic.url }}" alt="{{ i.title }}" />
+    {{i.content}}
+    {{i.created_at}} <br> <br>
+    {% endfor %}
+</body>
+</html>

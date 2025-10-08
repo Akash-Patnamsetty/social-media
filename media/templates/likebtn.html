@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vertical Feed Layout</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; font-family: Arial, sans-serif; background: #000; color: #fff; overflow: hidden; }
+    body { display: flex; flex-direction: column; }
+
+    /* Header */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid #1e90ff;
+      z-index: 10;
+    }
+    .logo { font-size: 1.5rem; font-weight: bold; margin-right: 10px; color: #1e90ff; }
+    .title { font-size: 1.2rem; margin-right: auto; }
+    .search-bar { background: #111; border: 1px solid #333; color: #fff; padding: 8px 12px; border-radius: 20px; width: 200px; }
+    .search-bar:focus { outline: none; border-color: #1e90ff; }
+
+    /* Chips */
+    .chips-container {
+      display: flex; overflow-x: auto; padding: 10px; gap: 10px; background: #000; border-bottom: 1px solid #1e90ff33;
+    }
+    .chip { background: #111; border: 1px solid #333; color: #fff; padding: 8px 16px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+    .chip:hover { border-color: #1e90ff; }
+    .chip.active { background: #1e90ff; color: #fff; border: none; }
+
+    /* Feed */
+    .feed-container {
+      flex: 1; overflow-y: auto; scroll-snap-type: y mandatory;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .card {
+      scroll-snap-align: start;
+      min-height: calc(100% - 60px);
+      width: 100%; max-width: 600px;
+      background: #111; border: 1px solid #222; border-radius: 12px;
+      margin: 20px auto; padding: 0;
+      opacity: 0; transform: scale(0.95);
+      transition: all 0.5s ease;
+      overflow: hidden;
+    }
+    .card.visible { opacity: 1; transform: scale(1); }
+
+    /* Card body & image */
+    .card-body { position: relative; }
+    .card-body img { width: 100%; border-radius: 0; margin-bottom: 0; object-fit: cover; display: block; }
+
+    /* Overlay */
+    .post-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      color: #fff; 
+    }
+
+    .post-user {
+      display: flex;
+      align-items: center;
+      gap: 8px; /* space between profile pic and username/time */
+    }
+    .profile-pic {
+      width: 40px;
+      height: 40px;
+      border-radius: 500px; /* square with slight rounding */
+      object-fit: cover;
+      border: 5px solid #fff;
+    }
+    .username-time-container {
+      display: flex;
+      flex-direction: column;
+    }
+    .username { font-weight: bold; color: #1e90ff; font-size: 1rem; }
+    .time { font-size: 0.8rem; color: #ccc; margin-top: 2px; }
+
+    .follow-btn {
+      background: #0095f6;
+      border: none;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .follow-btn.following { background: #e4e6eb; color: #111; }
+
+    /* Post text snippet */
+    .snippet {
+      font-size: 1rem; color: #ddd;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden; text-overflow: ellipsis;
+      padding: 12px;
+    }
+    .tags { font-size: 0.9rem; color: #1e90ff; padding: 0 12px 10px; }
+
+    /* Card footer */
+    .card-footer { display: flex; justify-content: space-around; border-top: 1px solid #222; padding: 10px; }
+    .footer-btn { background: #111; border: 1px solid #333; color: #fff; padding: 8px 16px; border-radius: 20px; cursor: pointer; }
+    .footer-btn:hover { background: #1e90ff; border-color: #1e90ff; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: sticky; bottom: 0; background: #000;
+      display: flex; justify-content: space-around; padding: 10px 0;
+      border-top: 1px solid #1e90ff33;
+    }
+    .nav-btn { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+    .nav-btn:hover { color: #1e90ff; transform: scale(1.1); }
+
+    @media (max-width: 600px) {
+      .card { margin: 10px; }
+      .search-bar { width: 150px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="sticky-header">
+    <div class="logo">Grok</div>
+    <div class="title">Feed</div>
+    <input type="search" class="search-bar" placeholder="Search...">
+  </header>
+
+  <div class="chips-container">
+    <button class="chip active">All</button>
+    <button class="chip">Tech</button>
+    <button class="chip">News</button>
+    <button class="chip">Sports</button>
+    <button class="chip">Entertainment</button>
+  </div>
+
+  <div class="feed-container">
+
+    <!-- Post 1 -->
+    <div class="card">
+      <div class="card-body">
+        <img src="https://picsum.photos/600/300?random=1" alt="Post image">
+        <div class="post-overlay">
+          <div class="post-user">
+            <img src="https://picsum.photos/40/40?random=101" class="profile-pic" alt="Profile Pic">
+            <div class="username-time-container">
+              <span class="username">UserOne</span>
+              <span class="time">1h ago</span>
+            </div>
+          </div>
+          <button class="follow-btn">Follow</button>
+        </div>
+      </div>
+      <p class="snippet">
+        Discover the latest in AI advancements that are changing the world. 
+        This includes new robotics, deep learning models, and groundbreaking tech 
+        that will shape the future of human society for years to come.
+      </p>
+      <div class="tags">#AI #Tech</div>
+      <div class="card-footer">
+        <button class="footer-btn">❤ Like</button>
+        <button class="footer-btn">💬 Comment</button>
+        <button class="footer-btn">🔗 Share</button>
+      </div>
+    </div>
+
+    <!-- Post 2 -->
+    <div class="card">
+      <div class="card-body">
+        <img src="https://picsum.photos/600/300?random=2" alt="Post image">
+        <div class="post-overlay">
+          <div class="post-user">
+            <img src="https://picsum.photos/40/40?random=102" class="profile-pic" alt="Profile Pic">
+            <div class="username-time-container">
+              <span class="username">NewsDaily</span>
+              <span class="time">2h ago</span>
+            </div>
+          </div>
+          <button class="follow-btn">Follow</button>
+        </div>
+      </div>
+      <p class="snippet">
+        Breaking news from around the world. Leaders are meeting to discuss 
+        global climate agreements, policies on AI regulations, and new laws 
+        shaping the digital landscape. Stay tuned for more updates.
+      </p>
+      <div class="tags">#News #Update</div>
+      <div class="card-footer">
+        <button class="footer-btn">❤ Like</button>
+        <button class="footer-btn">💬 Comment</button>
+        <button class="footer-btn">🔗 Share</button>
+      </div>
+    </div>
+
+    <!-- Post 3 -->
+    <div class="card">
+      <div class="card-body">
+        <img src="https://picsum.photos/600/300?random=3" alt="Post image">
+        <div class="post-overlay">
+          <div class="post-user">
+            <img src="https://picsum.photos/40/40?random=103" class="profile-pic" alt="Profile Pic">
+            <div class="username-time-container">
+              <span class="username">SportsBuzz</span>
+              <span class="time">4h ago</span>
+            </div>
+          </div>
+          <button class="follow-btn">Follow</button>
+        </div>
+      </div>
+      <p class="snippet">
+        Last night’s football clash was electrifying! Fans witnessed one of the 
+        most thrilling matches of the season, with spectacular goals and 
+        nail-biting finishes.
+      </p>
+      <div class="tags">#Football #Sports</div>
+      <div class="card-footer">
+        <button class="footer-btn">❤ Like</button>
+        <button class="footer-btn">💬 Comment</button>
+        <button class="footer-btn">🔗 Share</button>
+      </div>
+    </div>
+
+    <!-- Post 4 -->
+    <div class="card">
+      <div class="card-body">
+        <img src="https://picsum.photos/600/300?random=4" alt="Post image">
+        <div class="post-overlay">
+          <div class="post-user">
+            <img src="https://picsum.photos/40/40?random=104" class="profile-pic" alt="Profile Pic">
+            <div class="username-time-container">
+              <span class="username">MovieHub</span>
+              <span class="time">6h ago</span>
+            </div>
+          </div>
+          <button class="follow-btn">Follow</button>
+        </div>
+      </div>
+      <p class="snippet">
+        The latest blockbuster has taken theaters by storm. Critics are praising 
+        the direction, storyline, and outstanding performances by the cast.
+      </p>
+      <div class="tags">#Movies #Entertainment</div>
+      <div class="card-footer">
+        <button class="footer-btn">❤ Like</button>
+        <button class="footer-btn">💬 Comment</button>
+        <button class="footer-btn">🔗 Share</button>
+      </div>
+    </div>
+
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn">🏠</button>
+    <button class="nav-btn">🔍</button>
+    <button class="nav-btn">➕</button>
+    <button class="nav-btn">👤</button>
+  </nav>
+
+  <script>
+    // Chip toggle
+    const chips = document.querySelectorAll('.chip');
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+      });
+    });
+
+    // Card animation
+    const cards = document.querySelectorAll('.card');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+        else entry.target.classList.remove('visible');
+      });
+    }, { threshold: 0.5 });
+    cards.forEach(card => observer.observe(card));
+
+    // Follow button toggle
+    document.querySelectorAll('.follow-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        this.classList.toggle('following');
+        this.textContent = this.classList.contains('following') ? "Following" : "Follow";
+      });
+    });
+  </script>
+</body>
+</html>
